@@ -94,7 +94,6 @@ RSpec.describe PaperTrail::Background do
         allow(record).to receive(:paper_trail_options).and_return(async: true)
         allow(PaperTrail::Events::Create).to receive(:new).and_return(WithData.new({}))
         allow(record.class).to receive(:paper_trail).and_return(WithVersionClass.new(Class))
-        allow(record.class).to receive(:after_transaction).and_yield
 
         DummyClass.new(options: { enabled: true }, record:).record_create
 
@@ -139,7 +138,6 @@ RSpec.describe PaperTrail::Background do
         allow(record).to receive_messages(paper_trail_options: { async: true }, new_record?: false)
         allow(PaperTrail::Events::Destroy).to receive(:new).and_return(WithData.new({}))
         allow(record.class).to receive(:paper_trail).and_return(WithVersionClass.new(Class))
-        allow(record.class).to receive(:after_transaction).and_yield
 
         DummyClass.new(options: { enabled: true }, record:).record_destroy("after")
 
@@ -176,7 +174,6 @@ RSpec.describe PaperTrail::Background do
         allow(record).to receive_messages(paper_trail_options: { async: true }, new_record?: false)
         allow(PaperTrail::Events::Update).to receive(:new).and_return(WithData.new({}))
         allow(record.class).to receive(:paper_trail).and_return(WithVersionClass.new(Class))
-        allow(record.class).to receive(:after_transaction).and_yield
 
         DummyClass.new(options: { enabled: true }, record:).record_update(force: true, in_after_callback: true, is_touch: false)
 
@@ -213,7 +210,6 @@ RSpec.describe PaperTrail::Background do
         allow(record).to receive_messages(paper_trail_options: { async: true }, new_record?: false)
         allow(PaperTrail::Events::Update).to receive(:new).and_return(WithData.new({}))
         allow(record.class).to receive(:paper_trail).and_return(WithVersionClass.new(Class))
-        allow(record.class).to receive(:after_transaction).and_yield
 
         DummyClass.new(options: { enabled: true }, record:).record_update_columns({})
 
@@ -232,7 +228,6 @@ RSpec.describe PaperTrail::Background do
       PaperTrail::Background::Config.configure { |config| config.opt_in = true }
       allow(record).to receive_messages(paper_trail_options: options, new_record?: false, updated_at:)
       allow(record.class).to receive(:paper_trail).and_return(WithVersionClass.new(Class))
-      allow(record.class).to receive(:after_transaction).and_yield
       allow(Time).to receive(:current).and_return(now)
     end
 

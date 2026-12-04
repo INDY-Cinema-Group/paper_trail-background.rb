@@ -3,7 +3,6 @@
 require "paper_trail/record_trail"
 require "paper_trail/record_history"
 require "paper_trail/version_concern"
-require "ar_after_transaction"
 
 module PaperTrail
   require_relative "background/config"
@@ -103,14 +102,15 @@ module PaperTrail
       data.merge(created_at: timestamp || Time.current)
     end
 
+    # VersionJob.perform_later waits for the outermost transaction to commit on its own: ActiveJob defers
+    # enqueues until after commit (Rails 7.2+, `enqueue_after_transaction_commit = :default` from
+    # load_defaults 7.2, and adapters such as Sidekiq opt in). No extra after-commit wrapper is needed.
     private def trigger_write(record, data, event)
-      record.class.after_transaction do
-        VersionJob.perform_later(
-          record.class.paper_trail.version_class.name,
-          data,
-          event
-        )
-      end
+      VersionJob.perform_later(
+        record.class.paper_trail.version_class.name,
+        data,
+        event
+      )
     end
   end
 end
