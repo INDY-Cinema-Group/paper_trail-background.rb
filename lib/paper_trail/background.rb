@@ -74,8 +74,6 @@ module PaperTrail
       return unless enabled?
       return super if Config.configuration.opt_in && @record.paper_trail_options[:async].blank?
 
-      # `update_columns` skips dirty-tracking, so `changed_notably?` would
-      # always be false here. Like PaperTrail, record the explicit `changes`.
       event = Events::Update.new(@record, false, false, changes)
 
       # Merge data from `Event` with data from PT-AT. We no longer use
